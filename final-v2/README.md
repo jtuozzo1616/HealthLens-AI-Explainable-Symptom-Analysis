@@ -11,6 +11,12 @@ HealthLens is an explainable bilingual NLP classroom prototype for categorizing 
 - Nearest same-topic synthetic example, matching TF-IDF terms, cosine similarity (not probability), and model agreement. Example-based explanations are not causal feature attribution for LR/NB.
 - Interactive evaluation table and confusion matrix selector, with separate English and Spanish accuracy.
 
+## Educational care resources (v2.1)
+- Related medical specialty examples for each text topic, with primary care as a general non-emergency starting point. These are not AI-generated referrals or individualized medical guidance.
+- Independent bilingual OTC medication library with FDA sources, warnings and pharmacist consultation; no model-selected medications, prescriptions or doses.
+- Always-visible U.S. emergency access card and manual `tel:911` link; a detected warning suppresses specialty guidance. Compatible devices may open their dialer; no automatic call or dispatch is made. Outside the United States, use the local emergency number. Never place a test call.
+- Added five automated resource-boundary tests; no changes to the NLP models or benchmark.
+
 ## Setup (Python 3.12 or 3.13)
 From this folder (final-v2 on GitHub):
 ```bash
@@ -42,8 +48,8 @@ Raw accuracy and macro F1 score forced seven-topic model predictions. Coverage i
 ## Architecture
 Fictional text → normalization → warning gate → no-symptom check → TF-IDF → nearest-neighbor similarity and vocabulary gate → selected model → example-based explanation. Evaluation is separate from the user inference path. Models train on startup. Dependencies: Python, scikit-learn, NumPy, pandas, matplotlib, Gradio, pytest.
 
-## Online deployment (not yet live)
-Use Render: connect this GitHub repository, choose branch final-v2, set Root Directory to final-v2, Python runtime, build command `pip install -r requirements.txt`, start command `python app.py`, environment HOST=0.0.0.0 and PYTHON_VERSION=3.12.12. Render provides PORT. The local default is 127.0.0.1. A render.yaml template is provided for a standalone copy of this folder. Verify the public URL and disclaimer after deployment; use fictional examples only. No public endpoint has been provisioned or verified. The project can be demonstrated locally.
+## Online deployment
+[Live classroom demo on Render](https://healthlens-ai-2-jtuozzo.onrender.com). Deployment tracks `main`; build: `cd final-v2 && pip install -r requirements.txt`; start: `cd final-v2 && python app.py`; HOST=0.0.0.0; PYTHON_VERSION=3.12.12. Render provides PORT. Free instances may cold-start. The original v2 deployment was confirmed live; check the deployment status for the latest revision. Fictional examples only.
 
 ## Reflection and future work
 The multilingual corpus and separate test split illustrate practical AI engineering. The warning gate is deterministic, incomplete and deliberately conservative; a negated phrase can produce a false positive. Out-of-domain text can still be mislabeled. No patient-facing deployment should occur without independent clinical validation, privacy/security review, clinician oversight and applicable regulatory assessment. Future educational work: independently authored evaluation, typo and paraphrase stress cases, better OOD detection, calibrated abstention and model-specific explanations.
