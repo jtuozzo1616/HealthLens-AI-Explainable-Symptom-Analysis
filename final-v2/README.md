@@ -17,6 +17,12 @@ HealthLens is an explainable bilingual NLP classroom prototype for categorizing 
 - Always-visible U.S. emergency access card and manual `tel:911` link; a detected warning suppresses specialty guidance. Compatible devices may open their dialer; no automatic call or dispatch is made. Outside the United States, use the local emergency number. Never place a test call.
 - Added five automated resource-boundary tests; no changes to the NLP models or benchmark.
 
+## Contextual educational retrieval (v2.2)
+- The Analyze tab now retrieves a fixed, source-linked passage from MedlinePlus/FDA when an explicit symptom anchor agrees with the NLP topic (shoulder, joint, headache, heartburn, allergy-related words). This is a curated rule-based retrieval layer, not an AI prescription or clinical recommendation.
+- The contextual passage presents commonly discussed OTC options and precautions, relevant specialty examples, and warning signs. Primary care remains the general starting point for non-emergency concerns. Other topics retain educational specialty information without drug selection.
+- Warning/abstention, ambiguous matches, obvious medication precautions and selected injury/severity terms suppress contextual drug examples. Additional literal emergency phrases override classification in the UI. These heuristics are incomplete and cannot establish safety, urgency, or drug suitability. No dosage, personalized prescription, or clinical validation. The original classifier benchmark is unchanged and does not validate the resource layer.
+- Four regression tests added for contextual retrieval; the technical JSON is collapsed by default. The original medication library and manual US 911 access remain available. Public deployment tracks the main branch; verify the latest commit.
+
 ## Setup (Python 3.12 or 3.13)
 From this folder (final-v2 on GitHub):
 ```bash
