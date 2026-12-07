@@ -14,6 +14,7 @@ MODELS = ('Cosine retrieval', 'Logistic regression', 'Multinomial NB')
 TOPICS = ('digestive','eye_nose','headache','musculoskeletal','respiratory','skin','urinary')
 LABELS = dict(zip(TOPICS, ['Digestive / Digestivo','Eye & nose / Ojos y nariz','Head pain / Dolor de cabeza','Muscles & joints / Músculos y articulaciones','Respiratory / Respiratorio','Skin / Piel','Urinary / Urinario']))
 WARNING = r'\b(?:chest pain|cannot breathe|can t breathe|trouble breathing|difficulty breathing|uncontrolled bleeding|want to kill myself|dolor de pecho|dolor en el pecho|no puedo respirar|dificultad para respirar|sangrado incontrolable|quiero matarme)\b'
+COMMON = set('i my me have has had a an the is are was were it its in on at to of for with and or but when after before near around during as from up out very often feel feels get gets there this that these those tengo tiene me mi mis el la los las un una unos unas de del al a en por para con y o pero cuando despues antes cerca durante como desde muy siento siente hay es son se que'.split())
 UNKNOWN = r'\b(?:no symptoms|feel fine|sin sintomas|me siento bien|no tengo sintomas)\b'
 
 def normalize(text):
@@ -58,7 +59,9 @@ class HealthLens:
         if re.search(UNKNOWN,normalized):
             return {'state':'abstain','reason':'No-symptom phrase / Frase sin síntomas'}
         q,s,i,pred = self.raw_predictions(text)
-        if s[i]<.20:
+        content = set(normalized.split()) - COMMON
+        known = set(self.v.vocabulary_)
+        if s[i]<.20 or not content.intersection(known):
             return {'state':'abstain','reason':'Insufficient lexical similarity / Similitud insuficiente','similarity':round(float(s[i]),3)}
         topic=pred[model]; candidates=np.flatnonzero(self.y==topic)
         j=int(candidates[np.argmax(s[candidates])])
