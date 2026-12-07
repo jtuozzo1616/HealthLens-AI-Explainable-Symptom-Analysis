@@ -1,3 +1,9 @@
+# Final project release — HealthLens AI 2.0
+
+**[Open the final project source code, setup, and evaluation](final-v2/README.md)**. The original Module 03 project below is preserved for historical reference.
+
+---
+
 # HealthLens AI
 
 **Student:** José Miguel Tuozzo Izaguirre  
