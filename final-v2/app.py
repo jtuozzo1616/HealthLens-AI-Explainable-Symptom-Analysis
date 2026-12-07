@@ -1,17 +1,19 @@
-"""HealthLens AI 2.0 — fictional examples only."""
+"""HealthLens AI 2.2 — fictional examples only."""
 import os
+import re
 import gradio as gr
 import pandas as pd
 import matplotlib.pyplot as plt
 from engine import HealthLens,MODELS,TOPICS
-from care import care_information, EMERGENCY_HTML, OTC_LIBRARY
+from care import contextual_information, EXTRA_ALERT, _norm, EMERGENCY_HTML, OTC_LIBRARY
 
 ENGINE=HealthLens()
 METRICS,MATRICES=ENGINE.benchmark()
 DISCLAIMER='**Educational prototype only / Solo demostración educativa.** Use fictional stories only. No diagnosis, medical risk score, triage or treatment. A missed warning never means safety. / No es diagnóstico ni triaje; una alerta ausente no significa seguridad.'
 
 def analyze(text,model):
-    r=ENGINE.analyze(text,model)
+    hit = re.search(EXTRA_ALERT, _norm(text))
+    r = {'state':'warning','reason':'Additional explicit warning phrase / Frase de alerta adicional: '+hit.group(0)} if hit else ENGINE.analyze(text,model)
     if r['state']=='warning':
         return '## ⚠ Explicit warning phrase / Frase de alerta\n'+r['reason']+'\n\nThe classifier was bypassed. If this is a real emergency, contact local emergency services. This check is incomplete.',r
     if r['state']=='abstain':
@@ -20,7 +22,7 @@ def analyze(text,model):
 
 def analyze_with_resources(text, model):
     summary, result = analyze(text, model)
-    return summary, result, care_information(result)
+    return summary, result, contextual_information(text, result)
 
 def dashboard(model):
     fig,ax=plt.subplots(figsize=(7,5)); mat=MATRICES[model]
@@ -30,8 +32,8 @@ def dashboard(model):
     ax.set(xlabel='Predicted topic',ylabel='Expected topic',title=model+' | synthetic holdout'); fig.tight_layout(); plt.close(fig); return fig
 
 def build():
-    with gr.Blocks(title='HealthLens AI 2.0',analytics_enabled=False) as demo:
-        gr.HTML('<div style="background:#102e43;color:white;padding:24px;border-radius:16px"><small style="color:#cce7f0">HCC · ITAI 2372 · FINAL SHOWCASE</small><h1 style="color:white;margin:8px 0">HealthLens AI 2.0</h1><p style="color:#e0f2fe">Explainable bilingual NLP | Three models · Seven text topics · One transparent workflow</p></div>')
+    with gr.Blocks(title='HealthLens AI 2.2',analytics_enabled=False) as demo:
+        gr.HTML('<div style="background:#102e43;color:white;padding:24px;border-radius:16px"><small style="color:#cce7f0">HCC · ITAI 2372 · FINAL SHOWCASE</small><h1 style="color:white;margin:8px 0">HealthLens AI 2.2</h1><p style="color:#e0f2fe">Explainable bilingual NLP | Three models · Seven text topics · One transparent workflow</p></div>')
         gr.Markdown(DISCLAIMER)
         gr.HTML(EMERGENCY_HTML)
         with gr.Tab('Analyze / Analizar'):
@@ -40,10 +42,12 @@ def build():
                     model=gr.Dropdown(MODELS,value=MODELS[0],label='AI model / Modelo')
                     text=gr.Textbox(label='Fictional scenario / Escenario ficticio',lines=4,max_length=1000)
                     button=gr.Button('Analyze / Analizar',variant='primary')
-                    gr.Examples([['My wrist has an itchy patch of red skin'],['Me duele la rodilla al subir escaleras'],['I cannot breathe'],['My favorite movie is funny']],inputs=text)
+                    gr.Examples([['My wrist has an itchy patch of red skin'],['Me duele la rodilla al subir escaleras'],['Me duele el hombro'],['Tengo acidez después de cenar'],['I cannot breathe'],['My favorite movie is funny']],inputs=text)
                 with gr.Column():
-                    out=gr.Markdown('## Ready / Listo'); details=gr.JSON(label='Transparent output / Explicación')
-                    care=gr.Markdown('### Educational care resources / Recursos educativos')
+                    out=gr.Markdown('## Ready / Listo')
+                    care=gr.Markdown('### Contextual care resources / Recursos según el texto')
+                    with gr.Accordion('Technical explanation / Explicación técnica', open=False):
+                        details=gr.JSON(label='Transparent output / Explicación')
             button.click(analyze_with_resources,[text,model],[out,details,care]); text.submit(analyze_with_resources,[text,model],[out,details,care])
         with gr.Tab('Medication education / Medicamentos'):
             gr.Markdown(OTC_LIBRARY)
