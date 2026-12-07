@@ -4,6 +4,7 @@ import gradio as gr
 import pandas as pd
 import matplotlib.pyplot as plt
 from engine import HealthLens,MODELS,TOPICS
+from care import care_information, EMERGENCY_HTML, OTC_LIBRARY
 
 ENGINE=HealthLens()
 METRICS,MATRICES=ENGINE.benchmark()
@@ -17,6 +18,10 @@ def analyze(text,model):
         return '## No classification / Sin clasificación\n'+r['reason']+'\n\nNot a safety clearance / No garantiza seguridad.',r
     return '## '+r['label']+'\n**Language topic only / Solo categoría textual**\n\nNearest fictional example: '+r['nearest']+'\n\nShared features: '+', '.join(r['terms'])+'\n\nCosine similarity: '+str(r['similarity'])+' (not medical probability).',r
 
+def analyze_with_resources(text, model):
+    summary, result = analyze(text, model)
+    return summary, result, care_information(result)
+
 def dashboard(model):
     fig,ax=plt.subplots(figsize=(7,5)); mat=MATRICES[model]
     im=ax.imshow(mat,cmap='Blues'); ax.set_xticks(range(7),TOPICS,rotation=45,ha='right'); ax.set_yticks(range(7),TOPICS)
@@ -26,8 +31,9 @@ def dashboard(model):
 
 def build():
     with gr.Blocks(title='HealthLens AI 2.0',analytics_enabled=False) as demo:
-        gr.HTML('<div style="background:#102e43;color:white;padding:24px;border-radius:16px"><small>HCC · ITAI 2372 · FINAL SHOWCASE</small><h1 style="color:white;margin:8px 0">HealthLens AI 2.0</h1><p>Explainable bilingual NLP | Three models · Seven text topics · One transparent workflow</p></div>')
+        gr.HTML('<div style="background:#102e43;color:white;padding:24px;border-radius:16px"><small style="color:#cce7f0">HCC · ITAI 2372 · FINAL SHOWCASE</small><h1 style="color:white;margin:8px 0">HealthLens AI 2.0</h1><p style="color:#e0f2fe">Explainable bilingual NLP | Three models · Seven text topics · One transparent workflow</p></div>')
         gr.Markdown(DISCLAIMER)
+        gr.HTML(EMERGENCY_HTML)
         with gr.Tab('Analyze / Analizar'):
             with gr.Row():
                 with gr.Column():
@@ -37,7 +43,10 @@ def build():
                     gr.Examples([['My wrist has an itchy patch of red skin'],['Me duele la rodilla al subir escaleras'],['I cannot breathe'],['My favorite movie is funny']],inputs=text)
                 with gr.Column():
                     out=gr.Markdown('## Ready / Listo'); details=gr.JSON(label='Transparent output / Explicación')
-            button.click(analyze,[text,model],[out,details]); text.submit(analyze,[text,model],[out,details])
+                    care=gr.Markdown('### Educational care resources / Recursos educativos')
+            button.click(analyze_with_resources,[text,model],[out,details,care]); text.submit(analyze_with_resources,[text,model],[out,details,care])
+        with gr.Tab('Medication education / Medicamentos'):
+            gr.Markdown(OTC_LIBRARY)
         with gr.Tab('Evaluation / Evaluación'):
             gr.Markdown('## Fixed synthetic holdout\n112 training examples · 56 held-out examples · 7 topics · 2 languages. Raw accuracy/F1 exclude the warning/abstention gate; coverage and end-to-end include it. Not clinical validation.')
             gr.Dataframe(pd.DataFrame(METRICS),interactive=False)
