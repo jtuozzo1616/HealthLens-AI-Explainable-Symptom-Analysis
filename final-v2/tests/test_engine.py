@@ -18,7 +18,7 @@ def test_split(engine):
 @pytest.mark.parametrize('model',MODELS)
 def test_warning(engine,text,model): assert engine.analyze(text,model)['state']=='warning'
 
-@pytest.mark.parametrize('text',['','   ','z'*1001,'zzzz qqqq','Me siento bien','I have no symptoms'])
+@pytest.mark.parametrize('text',['','   ','z'*1001,'zzzz qqqq','My favorite movie is funny','Mi película favorita es divertida','Me siento bien','I have no symptoms'])
 @pytest.mark.parametrize('model',MODELS)
 def test_abstain(engine,text,model): assert engine.analyze(text,model)['state']=='abstain'
 
